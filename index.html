@@ -3,8 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taller Abdul - Zaragoza</title>
-  <meta name="description" content="Web funcional para Taller Abdul Zaragoza con reservas, presupuesto, galería, blog y editor de contenido.">
+  <title>Taller mecánico en Zaragoza | Taller Abdul</title>
+  <meta name="description" content="Taller Abdul en Zaragoza: mecánica general, diagnosis, frenos, aceite, filtros, neumáticos, mantenimiento preventivo y cita online. Pide presupuesto sin compromiso.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Taller Abdul Zaragoza">
+  <meta name="theme-color" content="#0056d2">
+  <meta name="geo.region" content="ES-Z">
+  <meta name="geo.placename" content="Zaragoza">
+  <link rel="canonical" href="https://abdul-web-project.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Taller mecánico en Zaragoza | Taller Abdul">
+  <meta property="og:description" content="Reserva cita o pide presupuesto para mecánica general, diagnosis, frenos, aceite, filtros y neumáticos en Zaragoza.">
+  <meta property="og:url" content="https://abdul-web-project.vercel.app/">
+  <meta property="og:site_name" content="Taller Abdul Zaragoza">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1200&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Taller mecánico en Zaragoza | Taller Abdul">
+  <meta name="twitter:description" content="Mecánica general, diagnosis, mantenimiento, frenos y neumáticos en Zaragoza con cita online.">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoRepair",
+      "@id": "https://abdul-web-project.vercel.app/#taller-abdul",
+      "name": "Taller Abdul Zaragoza",
+      "url": "https://abdul-web-project.vercel.app/",
+      "image": "https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1200&q=80",
+      "description": "Taller mecanico en Zaragoza para mecanica general, diagnosis, frenos, mantenimiento, aceite, filtros, neumaticos y pre-ITV.",
+      "telephone": "+34 976 00 00 00",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "C. de Muniesa, 22",
+        "postalCode": "50011",
+        "addressLocality": "Zaragoza",
+        "addressRegion": "Zaragoza",
+        "addressCountry": "ES"
+      },
+      "areaServed": [
+        "Zaragoza",
+        "Delicias",
+        "Oliver",
+        "Valdefierro",
+        "La Almozara"
+      ],
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "09:00",
+          "closes": "18:00"
+        }
+      ],
+      "makesOffer": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mecanica general" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Diagnosis electronica" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Cambio de aceite y filtros" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Frenos y neumaticos" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Revision pre-ITV" } }
+      ],
+      "priceRange": "$$"
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
@@ -267,6 +326,34 @@
       gap: 16px;
       padding-top: 16px;
       border-top: 1px solid var(--surface-highest);
+    }
+    .local-seo {
+      display: grid;
+      gap: 12px;
+      padding: 22px;
+    }
+    .local-seo p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .local-seo-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .local-seo-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: var(--muted);
+    }
+    .local-seo-list .material-symbols-outlined {
+      color: var(--primary);
+      font-size: 20px;
+      margin-top: 2px;
     }
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
@@ -765,6 +852,7 @@
       }
       .hero-content { padding: 0 32px 42px; }
       .info-grid, .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .local-seo-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-3, .service-grid, .testimonials { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .booking { grid-template-columns: 360px 1fr; }
       .calendar-panel {
@@ -828,7 +916,7 @@
     <section class="hero">
       <img data-bind-attr="hero.image:src" src="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1600&q=80" alt="Taller mecánico moderno" decoding="async" fetchpriority="high" sizes="100vw">
       <div class="hero-content">
-        <h1 data-bind="hero.title">Tu taller de confianza en Zaragoza</h1>
+        <h1 data-bind="hero.title">Taller mecánico en Zaragoza</h1>
         <p data-bind="hero.subtitle">Expertos en reparación y mantenimiento para que tu vehículo nunca se detenga.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#cita"><span class="material-symbols-outlined">calendar_month</span>Reservar cita</a>
@@ -860,6 +948,21 @@
           <button class="btn btn-secondary" type="button" data-open-map><span class="material-symbols-outlined">map</span>Abrir mapa</button>
           <a class="btn btn-secondary" data-action="whatsapp" href="https://wa.me/34976000000?text=Hola%20Taller%20Abdul%2C%20quiero%20informaci%C3%B3n."><span class="material-symbols-outlined">chat</span>WhatsApp</a>
         </div>
+      </section>
+
+      <section class="section card local-seo" aria-labelledby="seo-local-title">
+        <h2 id="seo-local-title">Taller mecánico en Zaragoza para revisiones, averías y mantenimiento</h2>
+        <p>
+          En Taller Abdul atendemos vehículos en Zaragoza con servicios de mecánica general,
+          diagnosis electrónica, cambio de aceite y filtros, revisión de frenos, neumáticos,
+          suspensión, dirección y preparación pre-ITV. Puedes reservar cita online o pedir
+          un presupuesto antes de empezar la reparación.
+        </p>
+        <ul class="local-seo-list">
+          <li><span class="material-symbols-outlined">build</span><span>Mantenimiento y reparación para coches particulares y vehículos de uso diario.</span></li>
+          <li><span class="material-symbols-outlined">troubleshoot</span><span>Diagnosis de averías y explicación clara del trabajo recomendado.</span></li>
+          <li><span class="material-symbols-outlined">location_on</span><span>Servicio local en Zaragoza, con acceso desde Delicias, Oliver, Valdefierro y La Almozara.</span></li>
+        </ul>
       </section>
 
       <section class="section">
@@ -1016,8 +1119,8 @@
         specialties: ["Mantenimiento integral", "Diagnosis avanzada", "Sistemas de frenado"]
       },
       hero: {
-        title: "Tu taller de confianza en Zaragoza",
-        subtitle: "Expertos en reparación y mantenimiento para que tu vehículo nunca se detenga.",
+        title: "Taller mecánico en Zaragoza",
+        subtitle: "Reserva cita o pide presupuesto para mecánica general, diagnosis, frenos, aceite, filtros y mantenimiento.",
         image: "https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1600&q=80"
       },
       features: [
