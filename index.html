@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller Abdul - Zaragoza</title>
+  <meta name="description" content="Web funcional para Taller Abdul Zaragoza con reservas, presupuesto, galería, blog y editor de contenido.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://plus.unsplash.com">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230056d2'/%3E%3Cpath d='M15 38h34l-4-12H19l-4 12Zm7 10a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm20 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z' fill='white'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Work+Sans:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0056d2;
+      --primary-dark: #0040a1;
+      --surface: #f8f9fa;
+      --surface-low: #f3f4f5;
+      --surface-high: #e7e8e9;
+      --surface-highest: #e1e3e4;
+      --text: #191c1d;
+      --muted: #424654;
+      --outline: #c3c6d6;
+      --white: #ffffff;
+      --error: #ba1a1a;
+      --ok: #12805c;
+      --shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.1);
+      --radius: 8px;
+      --container: 1280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--surface);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      padding-bottom: 72px;
+    }
+    body.modal-open { overflow: hidden; }
+    img {
+      display: block;
+      max-width: 100%;
+      background: var(--surface-high);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .btn, .icon-btn, .drawer-nav a, .drawer-nav button, .bottom-nav a, .bottom-nav button,
+    .gallery-item, .day, .time-slot, summary, .tab-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+    .icons-fallback .material-symbols-outlined {
+      width: 24px;
+      height: 24px;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 2px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 0;
+      opacity: 0.72;
+      vertical-align: -0.12em;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid #eceef0;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--primary);
+      border-radius: 8px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-grid;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+    .icon-btn:hover, .icon-btn:focus-visible {
+      background: var(--surface-low);
+      color: var(--primary);
+      outline: none;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .container {
+      width: min(100%, var(--container));
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .hero {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(0, 86, 210, 0.72), rgba(25, 28, 29, 0.92)),
+        #202428;
+    }
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.48);
+    }
+    img[data-failed="true"] {
+      opacity: 0;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 760px);
+      padding: 0 16px 40px;
+      color: #fff;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(36px, 7vw, 56px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    .hero p {
+      margin: 0 0 28px;
+      max-width: 680px;
+      color: #e8edf5;
+      font-size: 18px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 11px 18px;
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      transition: background 160ms ease, color 160ms ease, border 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    .btn:focus-visible {
+      outline: 3px solid rgba(0, 86, 210, 0.2);
+      outline-offset: 2px;
+    }
+    .btn:disabled {
+      cursor: wait;
+      opacity: 0.68;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 64, 161, 0.32);
+    }
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 6px 18px rgba(0, 64, 161, 0.22); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover { border-color: var(--primary); background: #eef4ff; }
+    .btn-ghost {
+      background: transparent;
+      color: inherit;
+      border-color: currentColor;
+    }
+    .hero .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .section { margin-top: 32px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 40px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 30px;
+    }
+    .muted { color: var(--muted); }
+    .center { text-align: center; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--surface-highest);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .info-card {
+      display: grid;
+      gap: 16px;
+      padding: 18px;
+    }
+    .info-line {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .info-line .material-symbols-outlined { color: var(--primary); font-variation-settings: "FILL" 1; }
+    .info-grid {
+      display: grid;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--surface-highest);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-low);
+      color: var(--muted);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .grid-3, .service-grid, .testimonials {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .feature, .service-card, .testimonial, .article-card {
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .feature:hover, .service-card:hover, .testimonial:hover, .article-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+    .feature {
+      padding: 20px;
+      text-align: center;
+    }
+    .feature-icon, .service-icon {
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      background: #dae2ff;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+    .feature-icon { width: 64px; height: 64px; }
+    .service-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 0 12px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ccd8ff;
+    }
+    .service-card { padding: 18px; }
+    .service-card p, .feature p, .testimonial p { margin: 8px 0 0; color: var(--muted); }
+
+    .gallery-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+    .gallery-item {
+      position: relative;
+      flex: 0 0 280px;
+      height: 196px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 8px;
+      padding: 0;
+      color: #fff;
+      background: #202428;
+      scroll-snap-align: start;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 320ms ease;
+    }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-item span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 38px 14px 14px;
+      text-align: left;
+      font-weight: 700;
+      background: linear-gradient(to top, rgba(0,0,0,0.74), transparent);
+    }
+
+    .band {
+      padding: 26px 16px;
+      background: var(--surface-low);
+    }
+    .stars { display: flex; color: #f5a400; }
+    .testimonial { padding: 18px; }
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #dae2ff;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .booking {
+      display: grid;
+      overflow: hidden;
+    }
+    .calendar-panel, .form-panel { padding: 18px; }
+    .calendar-panel {
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-highest);
+    }
+    .calendar {
+      margin-top: 12px;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+    }
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .calendar-title {
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .weekday {
+      color: var(--muted);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .day {
+      min-height: 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+    }
+    .day:hover { background: var(--surface-low); }
+    .day.other { color: #9aa1ad; }
+    .day.selected { background: var(--primary); color: #fff; font-weight: 700; box-shadow: var(--shadow); }
+    .day[disabled] { color: #b4bac3; cursor: not-allowed; text-decoration: line-through; }
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .time-slot {
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-weight: 600;
+    }
+    .time-slot:hover, .time-slot.selected {
+      color: #fff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    label {
+      color: var(--muted);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input, textarea, select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border 160ms ease, box-shadow 160ms ease;
+    }
+    textarea { min-height: 98px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 86, 210, 0.16);
+    }
+    .form-row { display: grid; gap: 12px; }
+    .status-card {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--surface-highest);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .status-progress {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--surface-high);
+    }
+    .status-progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+    }
+    .status-steps {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .status-steps li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .status-steps .material-symbols-outlined {
+      color: var(--ok);
+      font-size: 18px;
+    }
+    .status-chip { color: #fff; background: var(--primary); }
+    .status-chip.done { background: #1a1c1e; }
+    .status-chip.todo { background: #5d5e61; }
+
+    .faq-list { display: grid; gap: 12px; }
+    details {
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--surface-highest);
+      border-radius: 8px;
+    }
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      font-family: "Work Sans", Inter, sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary .material-symbols-outlined { transform: rotate(180deg); }
+    details p { margin: 0; padding: 0 16px 16px; color: var(--muted); }
+
+    .article-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .article-card {
+      display: grid;
+      overflow: hidden;
+    }
+    .article-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+    }
+    .article-body { padding: 16px; }
+    .eyebrow {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      margin-top: 40px;
+      padding: 28px 16px 92px;
+      border-top: 1px solid #dfe3e7;
+      color: #5f6872;
+      background: #fff;
+      text-align: center;
+      font-size: 13px;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .footer a:hover { color: var(--primary); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 66px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      padding: 6px 8px;
+      background: #fff;
+      border-top: 1px solid #dfe3e7;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .bottom-nav a, .bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #59616b;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .bottom-nav .active {
+      color: var(--primary);
+      background: #eef4ff;
+    }
+
+    .drawer, .modal, .toast {
+      position: fixed;
+      z-index: 60;
+    }
+    .drawer {
+      inset: 0;
+      pointer-events: none;
+    }
+    .drawer.open { pointer-events: auto; }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .drawer.open .scrim, .modal.open .scrim { opacity: 1; }
+    .drawer-panel {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: min(86vw, 360px);
+      padding: 16px;
+      background: #fff;
+      transform: translateX(-100%);
+      transition: transform 180ms ease;
+      box-shadow: 12px 0 30px rgba(15, 23, 42, 0.18);
+    }
+    .drawer.open .drawer-panel { transform: translateX(0); }
+    .drawer-nav { display: grid; gap: 6px; margin-top: 18px; }
+    .drawer-nav a, .drawer-nav button {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+    .drawer-nav a:hover, .drawer-nav button:hover { background: var(--surface-low); color: var(--primary); }
+
+    .modal {
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 720px);
+      max-height: min(88vh, 820px);
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.22);
+    }
+    .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--surface-highest);
+    }
+    .modal-body { padding: 16px; }
+    .modal-image {
+      width: 100%;
+      max-height: 420px;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: var(--surface-high);
+    }
+
+    .editor-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .editor-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .tab-btn {
+      border: 1px solid var(--outline);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--muted);
+      font-family: "Work Sans", Inter, sans-serif;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .editor-list {
+      display: grid;
+      gap: 12px;
+    }
+    .editor-item {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--surface-highest);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .danger { color: var(--error); border-color: #f0b8b8; }
+
+    .toast {
+      left: 50%;
+      bottom: 84px;
+      min-width: min(92vw, 340px);
+      padding: 12px 14px;
+      color: #fff;
+      background: #1a1c1e;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 720px) {
+      body { padding-bottom: 0; }
+      .topbar { padding: 0 24px; }
+      .container { padding: 0 24px; }
+      .hero {
+        width: min(calc(100% - 48px), var(--container));
+        min-height: 560px;
+        margin: 16px auto 0;
+        border-radius: 8px;
+      }
+      .hero-content { padding: 0 32px 42px; }
+      .info-grid, .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .service-grid, .testimonials { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .booking { grid-template-columns: 360px 1fr; }
+      .calendar-panel {
+        border-right: 1px solid var(--surface-highest);
+        border-bottom: 0;
+      }
+      .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .article-card { grid-template-columns: 42% 1fr; }
+      .article-card img { height: 100%; min-height: 210px; }
+      .bottom-nav { display: none; }
+      .footer { padding-bottom: 28px; }
+      .editor-grid { grid-template-columns: 170px 1fr; align-items: start; }
+      .editor-tabs { display: grid; overflow: visible; }
+      .tab-btn { border-radius: 8px; text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" type="button" data-open-drawer aria-label="Abrir menú">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <a class="brand" href="#inicio" aria-label="Taller Abdul inicio">
+      <span class="brand-mark"><span class="material-symbols-outlined">car_repair</span></span>
+      <span data-bind="business.name">Taller Abdul</span>
+    </a>
+    <a class="icon-btn" data-action="call" href="tel:+34976000000" aria-label="Llamar al taller">
+      <span class="material-symbols-outlined">call</span>
+    </a>
+  </header>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="scrim" data-close-drawer></div>
+    <div class="drawer-panel" role="dialog" aria-label="Menú principal">
+      <div class="brand">
+        <span class="brand-mark"><span class="material-symbols-outlined">car_repair</span></span>
+        <span data-bind="business.name">Taller Abdul</span>
+      </div>
+      <nav class="drawer-nav">
+        <a href="#inicio" data-close-drawer><span class="material-symbols-outlined">home</span>Inicio</a>
+        <a href="#servicios" data-close-drawer><span class="material-symbols-outlined">handyman</span>Servicios</a>
+        <a href="#galeria" data-close-drawer><span class="material-symbols-outlined">photo_library</span>Galería</a>
+        <a href="#cita" data-close-drawer><span class="material-symbols-outlined">calendar_month</span>Reservar cita</a>
+        <button type="button" data-open-modal="quote" data-close-drawer><span class="material-symbols-outlined">request_quote</span>Pedir presupuesto</button>
+        <button type="button" data-open-modal="editor" data-close-drawer><span class="material-symbols-outlined">edit_square</span>Editar contenido</button>
+      </nav>
+    </div>
+  </aside>
+
+  <main id="inicio">
+    <section class="hero">
+      <img data-bind-attr="hero.image:src" src="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1600&q=80" alt="Taller mecánico moderno" decoding="async" fetchpriority="high" sizes="100vw">
+      <div class="hero-content">
+        <h1 data-bind="hero.title">Tu taller de confianza en Zaragoza</h1>
+        <p data-bind="hero.subtitle">Expertos en reparación y mantenimiento para que tu vehículo nunca se detenga.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#cita"><span class="material-symbols-outlined">calendar_month</span>Reservar cita</a>
+          <button class="btn btn-ghost" type="button" data-open-modal="quote"><span class="material-symbols-outlined">request_quote</span>Pedir presupuesto</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="section card info-card" id="contacto">
+        <div class="info-line">
+          <span class="material-symbols-outlined">location_on</span>
+          <div>
+            <h3>Ubicación</h3>
+            <p class="muted" data-bind="business.address">C. de Muniesa, 22, 50011 Zaragoza</p>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div>
+            <div class="info-line"><span class="material-symbols-outlined">schedule</span><span data-bind="business.hours">Lunes - Viernes: 9:00 - 18:00</span></div>
+            <div class="info-line"><span class="material-symbols-outlined">phone</span><a data-bind="business.phoneText" data-bind-attr="business.phoneHref:href" href="tel:+34976000000">+34 976 00 00 00</a></div>
+          </div>
+          <div>
+            <strong>Especialidades:</strong>
+            <div class="chip-row" id="specialties"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" type="button" data-open-map><span class="material-symbols-outlined">map</span>Abrir mapa</button>
+          <a class="btn btn-secondary" data-action="whatsapp" href="https://wa.me/34976000000?text=Hola%20Taller%20Abdul%2C%20quiero%20informaci%C3%B3n."><span class="material-symbols-outlined">chat</span>WhatsApp</a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="center">Por qué elegirnos</h2>
+        <div class="grid-3" id="features"></div>
+      </section>
+
+      <section class="section" id="servicios">
+        <div class="section-head">
+          <h2>Nuestros servicios</h2>
+          <button class="btn btn-secondary" type="button" data-open-modal="quote">Presupuesto</button>
+        </div>
+        <div class="service-grid" id="services"></div>
+      </section>
+    </div>
+
+    <section class="section" id="galeria">
+      <div class="container">
+        <div class="section-head">
+          <h2>Galería de trabajos</h2>
+          <button class="btn btn-secondary" type="button" data-gallery-next>Ver más <span class="material-symbols-outlined">arrow_forward</span></button>
+        </div>
+        <div class="gallery-track" id="gallery"></div>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="container">
+        <h2 class="center">Lo que dicen nuestros clientes</h2>
+        <div class="testimonials" id="testimonials"></div>
+      </div>
+    </section>
+
+    <section class="section container" id="estado">
+      <div class="section-head">
+        <h2>Estado del vehículo</h2>
+        <button class="btn btn-secondary" type="button" data-open-modal="status">Consultar</button>
+      </div>
+      <div class="status-card">
+        <div class="chip-row">
+          <span class="chip status-chip todo">Programado</span>
+          <span class="chip status-chip">En curso</span>
+          <span class="chip status-chip done">Finalizado</span>
+        </div>
+        <p class="muted">Introduce tu matrícula desde el botón consultar y verás una simulación del progreso de reparación. Esta interfaz queda lista para conectar con una base de datos real.</p>
+      </div>
+    </section>
+
+    <section class="section container" id="cita">
+      <div class="center">
+        <h2>Reserva tu cita</h2>
+        <p class="muted">Selecciona día y hora. El formulario valida los datos y genera un resumen de confirmación.</p>
+      </div>
+      <div class="card booking section">
+        <div class="calendar-panel">
+          <h3>Selecciona fecha</h3>
+          <div class="calendar">
+            <div class="calendar-top">
+              <button class="icon-btn" type="button" data-cal-prev aria-label="Mes anterior"><span class="material-symbols-outlined">chevron_left</span></button>
+              <span class="calendar-title" id="calendarTitle"></span>
+              <button class="icon-btn" type="button" data-cal-next aria-label="Mes siguiente"><span class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+          <div class="time-grid" id="timeGrid"></div>
+        </div>
+        <div class="form-panel">
+          <h3>Detalles de la cita</h3>
+          <form id="bookingForm" novalidate>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+            <div class="field">
+              <label for="bookingName">Nombre</label>
+              <input id="bookingName" name="name" autocomplete="name" required placeholder="Ej. Juan Pérez">
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="bookingPhone">Teléfono</label>
+                <input id="bookingPhone" name="phone" type="tel" autocomplete="tel" required placeholder="600 000 000">
+              </div>
+              <div class="field">
+                <label for="bookingPlate">Matrícula</label>
+                <input id="bookingPlate" name="plate" required placeholder="1234 ABC">
+              </div>
+            </div>
+            <div class="field">
+              <label for="bookingService">Servicio</label>
+              <select id="bookingService" name="service" required></select>
+            </div>
+            <div class="field">
+              <label for="bookingReason">Motivo</label>
+              <textarea id="bookingReason" name="reason" required placeholder="Describe brevemente el problema o servicio deseado..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit"><span class="material-symbols-outlined">check_circle</span>Confirmar reserva</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <h2 class="center">Preguntas frecuentes</h2>
+      <div class="faq-list section" id="faq"></div>
+    </section>
+
+    <section class="section container" id="blog">
+      <div class="section-head">
+        <h2>Consejos de mantenimiento</h2>
+        <button class="btn btn-secondary" type="button" data-open-blog-list>Ir al blog <span class="material-symbols-outlined">arrow_forward</span></button>
+      </div>
+      <div class="article-grid" id="articles"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <a class="active" href="#inicio"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">home</span>Inicio</a>
+    <a href="#servicios"><span class="material-symbols-outlined">handyman</span>Servicios</a>
+    <a href="#cita"><span class="material-symbols-outlined">calendar_month</span>Cita</a>
+    <button type="button" data-open-modal="quote"><span class="material-symbols-outlined">request_quote</span>Presupuesto</button>
+  </nav>
+
+  <footer class="footer">
+    <strong data-bind="business.name">Taller Abdul</strong>
+    <div class="footer-links">
+      <button class="btn btn-secondary" type="button" data-open-modal="legal">Aviso legal</button>
+      <button class="btn btn-secondary" type="button" data-open-modal="privacy">Privacidad</button>
+      <button class="btn btn-secondary" type="button" data-open-modal="cookies">Cookies</button>
+    </div>
+    <div>© <span id="year"></span> <span data-bind="business.name">Taller Abdul</span> Zaragoza. Todos los derechos reservados.</div>
+  </footer>
+
+  <div class="modal" id="genericModal" aria-hidden="true">
+    <div class="scrim" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detalle</h3>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const defaultData = {
+      business: {
+        name: "Taller Abdul",
+        address: "C. de Muniesa, 22, 50011 Zaragoza",
+        hours: "Lunes - Viernes: 9:00 - 18:00",
+        phoneText: "+34 976 00 00 00",
+        phoneHref: "tel:+34976000000",
+        email: "contacto@tallerabdulzaragoza.com",
+        whatsapp: "https://wa.me/34976000000?text=Hola%20Taller%20Abdul%2C%20quiero%20informaci%C3%B3n.",
+        map: "https://www.google.com/maps/search/?api=1&query=C.%20de%20Muniesa%2C%2022%2C%2050011%20Zaragoza",
+        specialties: ["Mantenimiento integral", "Diagnosis avanzada", "Sistemas de frenado"]
+      },
+      hero: {
+        title: "Tu taller de confianza en Zaragoza",
+        subtitle: "Expertos en reparación y mantenimiento para que tu vehículo nunca se detenga.",
+        image: "https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1600&q=80"
+      },
+      features: [
+        { icon: "verified", title: "Garantía total", text: "Hasta 2 años de garantía en reparaciones y recambios de primeras marcas." },
+        { icon: "precision_manufacturing", title: "Equipamiento avanzado", text: "Máquinas de diagnosis modernas para detectar fallos con precisión." },
+        { icon: "handshake", title: "Transparencia total", text: "Presupuesto detallado antes de empezar y comunicación clara durante la reparación." }
+      ],
+      services: [
+        { icon: "car_repair", title: "Mecánica general", text: "Reparaciones completas para todo tipo de vehículos." },
+        { icon: "handyman", title: "Mantenimiento preventivo", text: "Revisiones periódicas para evitar averías costosas." },
+        { icon: "troubleshoot", title: "Revisión y diagnosis", text: "Detección precisa de fallos electrónicos y mecánicos." },
+        { icon: "oil_barrel", title: "Aceite y filtros", text: "Cambio de aceite, filtros y fluidos con registro de mantenimiento." },
+        { icon: "tire_repair", title: "Neumáticos", text: "Montaje, presión, equilibrado y revisión de desgaste." },
+        { icon: "speed", title: "Pre-ITV", text: "Comprobación de seguridad antes de pasar inspección técnica." }
+      ],
+      gallery: [
+        { title: "Reparación de motor", image: "https://images.unsplash.com/photo-1632823469850-1b7b1e8b7e1e?auto=format&fit=crop&w=900&q=80", desc: "Intervención completa de motor con verificación de compresión y electrónica." },
+        { title: "Cambio de frenos", image: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80", desc: "Sustitución de discos y pastillas con prueba de frenado posterior." },
+        { title: "Diagnosis electrónica", image: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=900&q=80", desc: "Lectura de errores y comprobación guiada de sensores." },
+        { title: "Suspensión y dirección", image: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80", desc: "Ajuste de suspensión para recuperar estabilidad y confort." }
+      ],
+      testimonials: [
+        { name: "María López", text: "Detectaron el problema en minutos y me dieron un precio justo. Muy recomendables.", rating: 5, when: "Hace 2 semanas" },
+        { name: "Antonio García", text: "Te explican paso a paso lo que le pasa al coche y dan presupuesto antes de tocar nada.", rating: 5, when: "Hace 1 mes" },
+        { name: "Raúl Martín", text: "Rápidos y eficientes. Las instalaciones están limpias y el trato es muy profesional.", rating: 4.5, when: "Hace 2 meses" }
+      ],
+      faq: [
+        { q: "¿Dais presupuesto sin compromiso?", a: "Sí. Realizamos una primera valoración y entregamos un presupuesto detallado sin coste ni compromiso." },
+        { q: "¿Cuánto tardáis en reparar un vehículo?", a: "Depende de la avería. Para mantenimientos rutinarios solemos entregar el coche en el mismo día." },
+        { q: "¿Utilizáis recambios originales?", a: "Trabajamos con recambios originales y con primeras marcas del mercado auxiliar, siempre con garantía." },
+        { q: "¿Ofrecéis coche de sustitución?", a: "Sí, según disponibilidad. Puedes consultarlo al hacer la reserva." }
+      ],
+      articles: [
+        { category: "Motor", title: "La importancia de cambiar el aceite a tiempo", text: "Alargar los periodos de cambio de aceite puede causar desgastes prematuros en el motor.", image: "https://images.unsplash.com/photo-1613214149922-f1809c99b414?auto=format&fit=crop&w=900&q=80" },
+        { category: "Seguridad", title: "Cómo revisar la presión y desgaste de los neumáticos", text: "Los neumáticos son el único punto de contacto con la carretera. Aprende cuándo revisarlos.", image: "https://images.unsplash.com/photo-1532974297617-c0f05fe48bff?auto=format&fit=crop&w=900&q=80" }
+      ],
+      legal: {
+        legal: "Taller Abdul presta servicios de mecánica, mantenimiento y diagnosis en Zaragoza. La información de esta web es orientativa y puede actualizarse sin previo aviso.",
+        privacy: "Los datos enviados mediante los formularios se usan solo para responder a reservas, presupuestos o consultas. No se venden ni ceden a terceros salvo obligación legal.",
+        cookies: "Esta web usa almacenamiento local para recordar cambios de contenido en el navegador y puede cargar recursos externos como fuentes e imágenes."
+      }
+    };
+
+    const storageKey = "taller-abdul-web-data";
+    const apiConfig = {
+      contentEndpoint: "/api/content",
+      leadEndpoint: "/api/leads",
+      statusEndpoint: "/api/status",
+      ...(window.TALLER_ABDUL_CONFIG || {})
+    };
+    const contentEndpoint = apiConfig.contentEndpoint;
+    const leadEndpoint = apiConfig.leadEndpoint;
+    const statusEndpoint = apiConfig.statusEndpoint;
+    const state = {
+      data: loadData(),
+      selectedDate: new Date(),
+      currentMonth: new Date(),
+      selectedTime: "09:00",
+      modalType: ""
+    };
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return saved ? mergeData(defaultData, saved) : cloneData(defaultData);
+      } catch {
+        return cloneData(defaultData);
+      }
+    }
+
+    function cloneData(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function mergeData(base, saved) {
+      if (Array.isArray(base)) return Array.isArray(saved) ? saved : base;
+      if (!base || typeof base !== "object") return saved ?? base;
+      return Object.fromEntries(Object.keys(base).map((key) => [key, mergeData(base[key], saved?.[key])]));
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(state.data));
+      toast("Cambios guardados en este navegador.");
+      render();
+    }
+
+    function resetData() {
+      localStorage.removeItem(storageKey);
+      state.data = cloneData(defaultData);
+      render();
+      toast("Contenido restaurado.");
+    }
+
+    async function loadRemoteContent() {
+      if (location.protocol === "file:") return;
+      try {
+        const response = await fetch(`${contentEndpoint}?v=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (result?.data && typeof result.data === "object") {
+          state.data = mergeData(state.data, result.data);
+          render();
+        }
+      } catch {
+        // The page still works with the bundled default content.
+      }
+    }
+
+    async function publishContent(password) {
+      if (!password) {
+        toast("Introduce la contraseña admin para publicar en Supabase.");
+        return false;
+      }
+      if (location.protocol === "file:") {
+        toast("Abre la web desde Vercel o un servidor local para publicar cambios.");
+        return false;
+      }
+      try {
+        const response = await fetch(contentEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password, data: state.data })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          toast(result.message || "No se pudo publicar el contenido.");
+          return false;
+        }
+        toast("Contenido publicado en el servidor.");
+        return true;
+      } catch {
+        toast("No se pudo conectar con /api/content.");
+        return false;
+      }
+    }
+
+    function $(selector, root = document) { return root.querySelector(selector); }
+    function $all(selector, root = document) { return [...root.querySelectorAll(selector)]; }
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (match) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[match]));
+    }
+    function pathValue(path) {
+      return path.split(".").reduce((obj, key) => obj?.[key], state.data);
+    }
+    function setPath(path, value) {
+      const parts = path.split(".");
+      const last = parts.pop();
+      const target = parts.reduce((obj, key) => obj[key], state.data);
+      target[last] = value;
+    }
+    function icon(name) {
+      return `<span class="material-symbols-outlined">${escapeHtml(name)}</span>`;
+    }
+
+    function render() {
+      $all("[data-bind]").forEach((el) => { el.textContent = pathValue(el.dataset.bind) ?? ""; });
+      $all("[data-bind-attr]").forEach((el) => {
+        el.dataset.bindAttr.split(",").forEach((rule) => {
+          const [path, attr] = rule.split(":");
+          el.setAttribute(attr, pathValue(path) ?? "");
+        });
+      });
+      $all("[data-action='call']").forEach((el) => { el.href = state.data.business.phoneHref; });
+      $all("[data-action='whatsapp']").forEach((el) => { el.href = state.data.business.whatsapp; });
+      renderSpecialties();
+      renderFeatures();
+      renderServices();
+      renderGallery();
+      renderTestimonials();
+      renderFaq();
+      renderArticles();
+      renderServiceOptions();
+      renderCalendar();
+      renderEditorIfOpen();
+      $("#year").textContent = new Date().getFullYear();
+      optimizeImages();
+      syncNavState();
+    }
+
+    function optimizeImages() {
+      $all("img").forEach((img) => {
+        const isHero = Boolean(img.closest(".hero"));
+        img.decoding = "async";
+        img.referrerPolicy = "strict-origin-when-cross-origin";
+        img.loading = isHero ? "eager" : "lazy";
+        img.fetchPriority = isHero ? "high" : "low";
+        img.sizes = isHero ? "100vw" : "(min-width: 720px) 420px, 92vw";
+        const srcset = buildResponsiveSrcSet(img.getAttribute("src"));
+        if (srcset) img.srcset = srcset;
+        if (!img.dataset.errorBound) {
+          img.dataset.errorBound = "true";
+          img.addEventListener("error", () => {
+            img.dataset.failed = "true";
+            img.removeAttribute("srcset");
+          });
+          img.addEventListener("load", () => {
+            img.dataset.failed = "false";
+          });
+        }
+      });
+    }
+
+    function buildResponsiveSrcSet(src) {
+      if (!src) return "";
+      try {
+        const url = new URL(src, location.href);
+        const isUnsplash = url.hostname === "images.unsplash.com" || url.hostname === "plus.unsplash.com";
+        if (!isUnsplash) return "";
+        return [480, 720, 960, 1280, 1600].map((width) => {
+          const next = new URL(url.href);
+          next.searchParams.set("auto", "format");
+          next.searchParams.set("fit", next.searchParams.get("fit") || "crop");
+          next.searchParams.set("w", String(width));
+          next.searchParams.set("q", next.searchParams.get("q") || "78");
+          return `${next.href} ${width}w`;
+        }).join(", ");
+      } catch {
+        return "";
+      }
+    }
+
+    function syncNavState() {
+      const hash = location.hash || "#inicio";
+      $all(".bottom-nav a").forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === hash);
+      });
+    }
+
+    function prepareIconFontFallback() {
+      const root = document.documentElement;
+      const refresh = () => {
+        const probe = document.createElement("span");
+        probe.className = "material-symbols-outlined";
+        probe.textContent = "calendar_month";
+        probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;visibility:hidden;font-size:24px;width:auto;height:auto;overflow:visible;background:transparent";
+        document.body.appendChild(probe);
+        const iconReady = probe.getBoundingClientRect().width < 48;
+        probe.remove();
+        root.classList.toggle("icons-fallback", !iconReady);
+      };
+      refresh();
+      setTimeout(refresh, 1200);
+      document.fonts?.ready?.then(refresh).catch(refresh);
+    }
+
+    function renderSpecialties() {
+      $("#specialties").innerHTML = state.data.business.specialties.map((item) => `<span class="chip">${escapeHtml(item)}</span>`).join("");
+    }
+
+    function renderFeatures() {
+      $("#features").innerHTML = state.data.features.map((item) => `
+        <article class="card feature">
+          <div class="feature-icon">${icon(item.icon)}</div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.text)}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderServices() {
+      $("#services").innerHTML = state.data.services.map((item, index) => `
+        <article class="card service-card">
+          <div class="service-icon">${icon(item.icon)}</div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.text)}</p>
+          <div class="actions" style="margin-top:14px">
+            <button class="btn btn-secondary" type="button" data-service="${index}">Solicitar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderGallery() {
+      $("#gallery").innerHTML = state.data.gallery.map((item, index) => `
+        <button class="gallery-item" type="button" data-gallery="${index}">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}">
+          <span>${escapeHtml(item.title)}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderTestimonials() {
+      $("#testimonials").innerHTML = state.data.testimonials.map((item) => {
+        const stars = Array.from({ length: 5 }, (_, i) => icon(i + 1 <= Math.floor(item.rating) ? "star" : (item.rating % 1 && i === Math.floor(item.rating) ? "star_half" : "star")));
+        return `
+          <article class="card testimonial">
+            <div class="stars">${stars.join("")}</div>
+            <p>"${escapeHtml(item.text)}"</p>
+            <div class="person">
+              <div class="avatar">${escapeHtml(item.name.slice(0, 1))}</div>
+              <div><strong>${escapeHtml(item.name)}</strong><br><span class="muted">${escapeHtml(item.when)}</span></div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderFaq() {
+      $("#faq").innerHTML = state.data.faq.map((item) => `
+        <details>
+          <summary>${escapeHtml(item.q)} ${icon("expand_more")}</summary>
+          <p>${escapeHtml(item.a)}</p>
+        </details>
+      `).join("");
+    }
+
+    function renderArticles() {
+      $("#articles").innerHTML = state.data.articles.map((item, index) => `
+        <article class="card article-card">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}">
+          <div class="article-body">
+            <span class="eyebrow">${escapeHtml(item.category)}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p class="muted">${escapeHtml(item.text)}</p>
+            <button class="btn btn-secondary" type="button" data-article="${index}">Leer artículo ${icon("chevron_right")}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderServiceOptions() {
+      $("#bookingService").innerHTML = state.data.services.map((item) => `<option>${escapeHtml(item.title)}</option>`).join("");
+    }
+
+    function renderCalendar() {
+      const month = state.currentMonth;
+      const monthName = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" }).format(month);
+      $("#calendarTitle").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      const grid = $("#calendarGrid");
+      const weekdays = ["L", "M", "X", "J", "V", "S", "D"].map((day) => `<div class="weekday">${day}</div>`).join("");
+      const first = new Date(month.getFullYear(), month.getMonth(), 1);
+      const start = new Date(first);
+      start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+      const today = startOfDay(new Date());
+      let days = "";
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + i);
+        const iso = toIso(date);
+        const selected = toIso(state.selectedDate) === iso;
+        const weekend = date.getDay() === 0 || date.getDay() === 6;
+        const old = startOfDay(date) < today;
+        days += `<button class="day ${date.getMonth() !== month.getMonth() ? "other" : ""} ${selected ? "selected" : ""}" type="button" data-date="${iso}" ${weekend || old ? "disabled" : ""}>${date.getDate()}</button>`;
+      }
+      grid.innerHTML = weekdays + days;
+      const times = ["09:00", "10:00", "11:30", "13:00", "15:30", "17:00"];
+      $("#timeGrid").innerHTML = times.map((time) => `<button class="time-slot ${time === state.selectedTime ? "selected" : ""}" type="button" data-time="${time}">${time}</button>`).join("");
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+    function toIso(date) {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+    function readableDate(iso) {
+      return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
+    }
+
+    function openModal(type, payload = {}) {
+      state.modalType = type;
+      const modal = $("#genericModal");
+      const title = $("#modalTitle");
+      const body = $("#modalBody");
+      const modalContent = getModalContent(type, payload);
+      title.textContent = modalContent.title;
+      body.innerHTML = modalContent.body;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      renderEditorIfOpen();
+      setTimeout(() => $(".modal-card .icon-btn")?.focus(), 0);
+    }
+
+    function closeModal() {
+      $("#genericModal").classList.remove("open");
+      $("#genericModal").setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      state.modalType = "";
+    }
+
+    function getModalContent(type, payload) {
+      if (type === "quote") return {
+        title: "Pedir presupuesto",
+        body: `
+          <form id="quoteForm" novalidate>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+            <div class="form-row">
+              <div class="field"><label>Nombre</label><input name="name" required autocomplete="name"></div>
+              <div class="field"><label>Teléfono</label><input name="phone" required type="tel" autocomplete="tel"></div>
+            </div>
+            <div class="field"><label>Servicio</label><select name="service">${state.data.services.map((s) => `<option ${payload.service === s.title ? "selected" : ""}>${escapeHtml(s.title)}</option>`).join("")}</select></div>
+            <div class="field"><label>Vehículo</label><input name="vehicle" required placeholder="Marca, modelo y año"></div>
+            <div class="field"><label>Describe lo que necesitas</label><textarea name="message" required>${escapeHtml(payload.message ?? "")}</textarea></div>
+            <button class="btn btn-primary" type="submit">${icon("send")}Enviar solicitud</button>
+          </form>
+        `
+      };
+      if (type === "gallery") {
+        const item = state.data.gallery[payload.index];
+        return {
+          title: item.title,
+          body: `<img class="modal-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}"><p class="muted">${escapeHtml(item.desc)}</p><button class="btn btn-primary" type="button" data-open-modal="quote">${icon("request_quote")}Pedir algo parecido</button>`
+        };
+      }
+      if (type === "article") {
+        const item = state.data.articles[payload.index];
+        return {
+          title: item.title,
+          body: `<img class="modal-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}"><span class="eyebrow">${escapeHtml(item.category)}</span><p>${escapeHtml(item.text)}</p><p class="muted">Consejo práctico: programa revisiones periódicas y avisa al taller si notas ruidos, vibraciones o cambios de consumo.</p>`
+        };
+      }
+      if (type === "status") return {
+        title: "Consultar estado",
+        body: `
+          <form id="statusForm" novalidate>
+            <div class="field"><label>Matrícula</label><input name="plate" required placeholder="1234 ABC"></div>
+            <button class="btn btn-primary" type="submit">${icon("search")}Consultar</button>
+          </form>
+          <div id="statusResult" style="margin-top:16px"></div>
+        `
+      };
+      if (type === "legal" || type === "privacy" || type === "cookies") {
+        const titles = { legal: "Aviso legal", privacy: "Privacidad", cookies: "Cookies" };
+        return { title: titles[type], body: `<p class="muted">${escapeHtml(state.data.legal[type])}</p>` };
+      }
+      if (type === "blog") return {
+        title: "Blog",
+        body: state.data.articles.map((item, index) => `<button class="btn btn-secondary" style="width:100%;justify-content:flex-start;margin-bottom:8px" type="button" data-article="${index}">${escapeHtml(item.title)}</button>`).join("")
+      };
+      if (type === "editor") return { title: "Editar contenido", body: editorShell() };
+      return { title: "Detalle", body: "<p>Contenido no disponible.</p>" };
+    }
+
+    function editorShell() {
+      const tabs = [
+        ["general", "General"],
+        ["features", "Ventajas"],
+        ["services", "Servicios"],
+        ["gallery", "Galería"],
+        ["testimonials", "Opiniones"],
+        ["faq", "FAQ"],
+        ["articles", "Blog"]
+      ];
+      return `
+        <div class="editor-grid">
+          <div class="editor-tabs">${tabs.map(([key, label], index) => `<button class="tab-btn ${index === 0 ? "active" : ""}" type="button" data-editor-tab="${key}">${label}</button>`).join("")}</div>
+          <div>
+            <form id="editorForm"></form>
+            <div class="field" style="margin-top:14px">
+              <label for="adminPassword">Contraseña admin para publicar en Supabase</label>
+              <input id="adminPassword" type="password" autocomplete="current-password" placeholder="La contraseña configurada en Vercel">
+            </div>
+            <div class="editor-actions">
+              <button class="btn btn-primary" type="button" data-save-editor>${icon("save")}Guardar aquí</button>
+              <button class="btn btn-secondary" type="button" data-publish-editor>${icon("cloud_upload")}Publicar cambios</button>
+              <button class="btn btn-secondary" type="button" data-export>${icon("download")}Exportar JSON</button>
+              <label class="btn btn-secondary" style="cursor:pointer">${icon("upload")}Importar JSON<input type="file" accept="application/json" data-import hidden></label>
+              <button class="btn btn-secondary danger" type="button" data-reset>${icon("restart_alt")}Restaurar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditorIfOpen() {
+      if (state.modalType !== "editor" || !$("#editorForm")) return;
+      const active = $(".tab-btn.active")?.dataset.editorTab || "general";
+      $("#editorForm").innerHTML = editorFields(active);
+    }
+
+    function editorFields(tab) {
+      if (tab === "general") {
+        return `
+          ${field("business.name", "Nombre del taller")}
+          ${field("hero.title", "Título principal")}
+          ${field("hero.subtitle", "Subtítulo", "textarea")}
+          ${field("hero.image", "URL imagen principal")}
+          ${field("business.address", "Dirección")}
+          ${field("business.hours", "Horario")}
+          ${field("business.phoneText", "Teléfono visible")}
+          ${field("business.phoneHref", "Enlace teléfono")}
+          ${field("business.email", "Email de contacto")}
+          ${field("business.whatsapp", "Enlace WhatsApp")}
+          ${field("business.map", "Enlace mapa")}
+          ${field("business.specialties", "Especialidades separadas por coma")}
+          ${field("legal.legal", "Aviso legal", "textarea")}
+          ${field("legal.privacy", "Privacidad", "textarea")}
+          ${field("legal.cookies", "Cookies", "textarea")}
+        `;
+      }
+      const configs = {
+        features: ["features", ["icon", "title", "text"], "Añadir ventaja"],
+        services: ["services", ["icon", "title", "text"], "Añadir servicio"],
+        gallery: ["gallery", ["title", "image", "desc"], "Añadir imagen"],
+        testimonials: ["testimonials", ["name", "text", "rating", "when"], "Añadir opinión"],
+        faq: ["faq", ["q", "a"], "Añadir pregunta"],
+        articles: ["articles", ["category", "title", "text", "image"], "Añadir artículo"]
+      };
+      const [path, keys, addLabel] = configs[tab];
+      const rows = state.data[path].map((item, index) => `
+        <div class="editor-item">
+          ${keys.map((key) => itemField(path, index, key, item[key])).join("")}
+          <button class="btn btn-secondary danger" type="button" data-remove-item="${path}:${index}">${icon("delete")}Eliminar</button>
+        </div>
+      `).join("");
+      return `<div class="editor-list">${rows}</div><button class="btn btn-secondary" type="button" data-add-item="${path}">${icon("add")} ${addLabel}</button>`;
+    }
+
+    function field(path, label, type = "input") {
+      const value = pathValue(path);
+      const text = Array.isArray(value) ? value.join(", ") : value;
+      if (type === "textarea") return `<div class="field"><label>${label}</label><textarea data-edit-path="${path}">${escapeHtml(text)}</textarea></div>`;
+      return `<div class="field"><label>${label}</label><input data-edit-path="${path}" value="${escapeHtml(text)}"></div>`;
+    }
+
+    function itemField(path, index, key, value) {
+      const label = key.charAt(0).toUpperCase() + key.slice(1);
+      const tag = String(value ?? "").length > 80 || key === "text" || key === "desc" || key === "a" ? "textarea" : "input";
+      return tag === "textarea"
+        ? `<div class="field"><label>${label}</label><textarea data-array-edit="${path}:${index}:${key}">${escapeHtml(value)}</textarea></div>`
+        : `<div class="field"><label>${label}</label><input data-array-edit="${path}:${index}:${key}" value="${escapeHtml(value)}"></div>`;
+    }
+
+    async function applyEditorChanges(publish = false) {
+      $all("[data-edit-path]").forEach((el) => {
+        const path = el.dataset.editPath;
+        setPath(path, path.endsWith("specialties") ? el.value.split(",").map((v) => v.trim()).filter(Boolean) : el.value);
+      });
+      $all("[data-array-edit]").forEach((el) => {
+        const [path, index, key] = el.dataset.arrayEdit.split(":");
+        state.data[path][Number(index)][key] = key === "rating" ? Number(el.value) || 0 : el.value;
+      });
+      localStorage.setItem(storageKey, JSON.stringify(state.data));
+      if (publish) {
+        await publishContent($("#adminPassword")?.value || "");
+      } else {
+        toast("Cambios guardados en este navegador.");
+      }
+      render();
+      openModal("editor");
+    }
+
+    function toast(message) {
+      const toastEl = $("#toast");
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl.timer);
+      toastEl.timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function formatLead(kind, values) {
+      const lines = [`${kind} web - ${state.data.business.name}`, ""];
+      Object.entries(values).forEach(([key, value]) => {
+        if (key !== "website") lines.push(`${key}: ${value}`);
+      });
+      return lines.join("\n");
+    }
+
+    function buildWhatsappUrl(kind, values) {
+      const phone = state.data.business.whatsapp.match(/wa\.me\/(\d+)/)?.[1] || "34976000000";
+      return `https://wa.me/${phone}?text=${encodeURIComponent(formatLead(kind, values))}`;
+    }
+
+    function buildMailtoUrl(kind, values) {
+      const subject = encodeURIComponent(`${kind} web - ${state.data.business.name}`);
+      const body = encodeURIComponent(formatLead(kind, values));
+      return `mailto:${state.data.business.email}?subject=${subject}&body=${body}`;
+    }
+
+    async function sendLead(kind, values) {
+      if (location.protocol === "file:") {
+        return { ok: false, offline: true };
+      }
+
+      try {
+        const response = await fetch(leadEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: kind === "Reserva" ? "booking" : "quote",
+            data: values,
+            page: location.href
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        return { ok: response.ok && result.ok, result };
+      } catch {
+        return { ok: false, offline: true };
+      }
+    }
+
+    async function getVehicleStatus(plate) {
+      if (location.protocol === "file:" || !statusEndpoint) return null;
+      try {
+        const url = new URL(statusEndpoint, location.href);
+        url.searchParams.set("plate", plate);
+        const response = await fetch(url.href, { cache: "no-store" });
+        const result = await response.json().catch(() => null);
+        return result;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderStatusResult(plate, result) {
+      if (result?.ok === false) {
+        return `
+          <div class="status-card">
+            <div class="section-head" style="margin-bottom:0">
+              <strong>${escapeHtml(String(plate).toUpperCase())}</strong>
+              <span class="chip status-chip todo">Sin registro</span>
+            </div>
+            <div class="status-progress" aria-label="Progreso 0%"><span style="width:0%"></span></div>
+            <p class="muted">${escapeHtml(result.message || "Todavía no hay estado registrado para esta matrícula.")}</p>
+          </div>
+        `;
+      }
+
+      const status = result?.status || result?.estado || "En curso";
+      const progressValue = Number(result?.progress ?? result?.progreso ?? 62);
+      const progress = Math.min(100, Math.max(0, Number.isFinite(progressValue) ? progressValue : 62));
+      const message = result?.message || result?.mensaje || "Diagnosis completada. Pendiente de confirmacion de presupuesto para piezas.";
+      const steps = Array.isArray(result?.steps) && result.steps.length
+        ? result.steps
+        : ["Recepcion", "Diagnosis", "Presupuesto", "Reparacion", "Entrega"];
+
+      return `
+        <div class="status-card">
+          <div class="section-head" style="margin-bottom:0">
+            <strong>${escapeHtml(String(plate).toUpperCase())}</strong>
+            <span class="chip status-chip">${escapeHtml(status)}</span>
+          </div>
+          <div class="status-progress" aria-label="Progreso ${progress}%"><span style="width:${progress}%"></span></div>
+          <p class="muted">${escapeHtml(message)}</p>
+          <ul class="status-steps">
+            ${steps.map((step, index) => `<li>${icon(index * 20 <= progress ? "check_circle" : "radio_button_unchecked")}<span>${escapeHtml(step)}</span></li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    async function submitMessage(kind, values) {
+      const kindLabel = kind === "Reserva" ? "reserva" : "solicitud de presupuesto";
+      const summary = Object.entries(values)
+        .filter(([key]) => key !== "website")
+        .map(([key, value]) => `<strong>${escapeHtml(key)}:</strong> ${escapeHtml(value)}`)
+        .join("<br>");
+
+      openModal(kind === "Reserva" ? "bookingDone" : "quoteDone");
+      $("#modalTitle").textContent = "Enviando...";
+      $("#modalBody").innerHTML = `<p class="muted">Estamos enviando tu ${kindLabel} al taller.</p>`;
+
+      const response = await sendLead(kind, values);
+      const whatsapp = response.result?.whatsappUrl || buildWhatsappUrl(kind, values);
+      const mailto = buildMailtoUrl(kind, values);
+
+      $("#modalTitle").textContent = response.ok
+        ? (kind === "Reserva" ? "Reserva recibida" : "Presupuesto recibido")
+        : (kind === "Reserva" ? "Reserva preparada" : "Presupuesto preparado");
+      $("#modalBody").innerHTML = `
+        <p>${response.ok ? "Solicitud enviada correctamente. El taller podrá responderte con los datos que has dejado." : "No se ha podido confirmar el envío automático desde este entorno. Puedes completarlo por WhatsApp o email con el resumen ya preparado."}</p>
+        <div class="card" style="padding:14px;margin-top:12px">${summary}</div>
+        <div class="actions" style="margin-top:14px">
+          <a class="btn btn-primary" href="${escapeHtml(whatsapp)}">${icon("chat")}Enviar por WhatsApp</a>
+          <a class="btn btn-secondary" href="${escapeHtml(mailto)}">${icon("mail")}Enviar por email</a>
+        </div>
+      `;
+    }
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target.closest("button,a,label,[data-close-modal],[data-close-drawer]");
+      if (!target) return;
+      if (target.matches("[data-open-drawer]")) {
+        $("#drawer").classList.add("open");
+        $("#drawer").setAttribute("aria-hidden", "false");
+      }
+      if (target.matches("[data-close-drawer]")) {
+        $("#drawer").classList.remove("open");
+        $("#drawer").setAttribute("aria-hidden", "true");
+      }
+      if (target.matches("[data-open-map]")) window.open(state.data.business.map, "_blank", "noopener");
+      if (target.matches("[data-open-modal]")) openModal(target.dataset.openModal);
+      if (target.matches("[data-close-modal]")) closeModal();
+      if (target.matches("[data-service]")) openModal("quote", { service: state.data.services[Number(target.dataset.service)].title });
+      if (target.matches("[data-gallery]")) openModal("gallery", { index: Number(target.dataset.gallery) });
+      if (target.matches("[data-gallery-next]")) $("#gallery").scrollBy({ left: 320, behavior: "smooth" });
+      if (target.matches("[data-article]")) openModal("article", { index: Number(target.dataset.article) });
+      if (target.matches("[data-open-blog-list]")) openModal("blog");
+      if (target.matches("[data-cal-prev]")) { state.currentMonth.setMonth(state.currentMonth.getMonth() - 1); renderCalendar(); }
+      if (target.matches("[data-cal-next]")) { state.currentMonth.setMonth(state.currentMonth.getMonth() + 1); renderCalendar(); }
+      if (target.matches("[data-date]")) { state.selectedDate = new Date(`${target.dataset.date}T12:00:00`); renderCalendar(); }
+      if (target.matches("[data-time]")) { state.selectedTime = target.dataset.time; renderCalendar(); }
+      if (target.matches("[data-editor-tab]")) {
+        $all(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+        target.classList.add("active");
+        renderEditorIfOpen();
+      }
+      if (target.matches("[data-save-editor]")) await applyEditorChanges(false);
+      if (target.matches("[data-publish-editor]")) await applyEditorChanges(true);
+      if (target.matches("[data-add-item]")) {
+        const path = target.dataset.addItem;
+        const blank = {
+          features: { icon: "build", title: "Nueva ventaja", text: "Describe esta ventaja." },
+          services: { icon: "build", title: "Nuevo servicio", text: "Describe este servicio." },
+          gallery: { title: "Nuevo trabajo", image: state.data.hero.image, desc: "Describe este trabajo." },
+          testimonials: { name: "Cliente", text: "Nueva opinión.", rating: 5, when: "Hoy" },
+          faq: { q: "Nueva pregunta", a: "Nueva respuesta." },
+          articles: { category: "Consejo", title: "Nuevo artículo", text: "Contenido del artículo.", image: state.data.hero.image }
+        }[path];
+        state.data[path].push(blank);
+        renderEditorIfOpen();
+      }
+      if (target.matches("[data-remove-item]")) {
+        const [path, index] = target.dataset.removeItem.split(":");
+        state.data[path].splice(Number(index), 1);
+        renderEditorIfOpen();
+      }
+      if (target.matches("[data-export]")) {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "taller-abdul-contenido.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }
+      if (target.matches("[data-reset]") && confirm("¿Restaurar el contenido original?")) {
+        resetData();
+        openModal("editor");
+      }
+    });
+
+    document.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-import]");
+      if (!input || !input.files?.[0]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state.data = mergeData(defaultData, JSON.parse(reader.result));
+          saveData();
+          openModal("editor");
+        } catch {
+          toast("No se pudo importar el JSON.");
+        }
+      };
+      reader.readAsText(input.files[0]);
+    });
+
+    document.addEventListener("submit", async (event) => {
+      if (event.target.id === "bookingForm") {
+        event.preventDefault();
+        if (!event.target.reportValidity()) return;
+        const submitButton = event.target.querySelector("button[type='submit']");
+        submitButton.disabled = true;
+        const data = Object.fromEntries(new FormData(event.target).entries());
+        data.fecha = readableDate(toIso(state.selectedDate));
+        data.hora = state.selectedTime;
+        await submitMessage("Reserva", data);
+        submitButton.disabled = false;
+        event.target.reset();
+      }
+      if (event.target.id === "quoteForm") {
+        event.preventDefault();
+        if (!event.target.reportValidity()) return;
+        const submitButton = event.target.querySelector("button[type='submit']");
+        submitButton.disabled = true;
+        await submitMessage("Presupuesto", Object.fromEntries(new FormData(event.target).entries()));
+        submitButton.disabled = false;
+      }
+      if (event.target.id === "statusForm") {
+        event.preventDefault();
+        const plate = new FormData(event.target).get("plate");
+        if (!plate) return event.target.reportValidity();
+        const submitButton = event.target.querySelector("button[type='submit']");
+        submitButton.disabled = true;
+        $("#statusResult").innerHTML = `<p class="muted">Consultando estado...</p>`;
+        const status = await getVehicleStatus(String(plate));
+        $("#statusResult").innerHTML = renderStatusResult(plate, status);
+        submitButton.disabled = false;
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+        $("#drawer").classList.remove("open");
+      }
+    });
+
+    window.addEventListener("hashchange", syncNavState);
+
+    prepareIconFontFallback();
+    render();
+    loadRemoteContent();
+  </script>
+</body>
+</html>
